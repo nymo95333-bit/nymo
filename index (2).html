@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>NYMO001 APP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#0f0;
+    font-family:monospace;
+    overflow:hidden;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+.screen{
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+}
+
+.screen.active{
+    display:flex;
+}
+
+.box{
+    width:340px;
+    padding:30px;
+    background:rgba(0,0,0,.8);
+    box-shadow:0 0 30px #0f0;
+    border-radius:15px;
+}
+
+h2{text-align:center}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    background:black;
+    border:1px solid #0f0;
+    color:#0f0;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#0f0;
+    border:none;
+    color:black;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.msg{
+    text-align:center;
+    margin-top:10px;
+    color:#0f0;
+}
+
+header{
+    width:100%;
+    padding:20px;
+    text-align:center;
+    font-size:24px;
+    background:linear-gradient(90deg,#000,#0f0,#000);
+    color:black;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+    padding:20px;
+}
+
+.card{
+    height:140px;
+    border-radius:15px;
+    background-size:cover;
+    box-shadow:0 0 20px #0f0;
+}
+
+.bg1{background-image:url("https://images.unsplash.com/photo-1550751827-4bd374c3f58b")}
+.bg2{background-image:url("https://images.unsplash.com/photo-1605379399642-870262d3d051")}
+.bg3{background-image:url("https://images.unsplash.com/photo-1510511459019-5dda7724fd87")}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="auth" class="screen active">
+    <div class="box">
+        <h2>NYMO001</h2>
+        <input id="email" type="email" placeholder="Email">
+        <input id="pass" type="password" placeholder="Password">
+        <button onclick="login()">LOGIN</button>
+        <button onclick="register()">REGISTER</button>
+        <div class="msg" id="msg"></div>
+    </div>
+</div>
+
+<div id="dash" class="screen">
+    <div style="width:100%">
+        <header id="welcome"></header>
+        <div class="grid">
+            <div class="card bg1"></div>
+            <div class="card bg2"></div>
+            <div class="card bg3"></div>
+        </div>
+        <div style="padding:20px;text-align:center">
+            <button onclick="logout()">LOGOUT</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const users = JSON.parse(localStorage.getItem("users") || "{}");
+
+function register(){
+    const e=email.value;
+    const p=pass.value;
+    if(users[e]){msg.textContent="User exists";return;}
+    users[e]=btoa(p);
+    localStorage.setItem("users",JSON.stringify(users));
+    msg.textContent="Account created";
+}
+
+function login(){
+    const e=email.value;
+    const p=pass.value;
+    if(users[e] && atob(users[e])===p){
+        localStorage.setItem("session",e);
+        openDash();
+    }else{
+        msg.textContent="Access denied";
+    }
+}
+
+function openDash(){
+    auth.classList.remove("active");
+    dash.classList.add("active");
+    welcome.textContent="WELCOME "+localStorage.getItem("session");
+}
+
+function logout(){
+    localStorage.removeItem("session");
+    location.reload();
+}
+
+if(localStorage.getItem("session")) openDash();
+</script>
+
+<script>
+const c=document.getElementById("matrix");
+const ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+const chars="01NYMO";
+const size=16;
+const cols=c.width/size;
+const drops=[];
+for(let i=0;i<cols;i++)drops[i]=1;
+
+setInterval(()=>{
+ctx.fillStyle="rgba(0,0,0,.05)";
+ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle="#0f0";
+ctx.font=size+"px monospace";
+for(let i=0;i<drops.length;i++){
+const t=chars[Math.floor(Math.random()*chars.length)];
+ctx.fillText(t,i*size,drops[i]*size);
+if(drops[i]*size>c.height&&Math.random()>.975)drops[i]=0;
+drops[i]++;
+}},33);
+</script>
+
+</body>
+</html>
